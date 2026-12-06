@@ -1,0 +1,24 @@
+def merge_intervals(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    """Merge overlapping closed intervals and return them sorted by start."""
+    if not intervals:
+        return []
+    ordered = sorted(intervals, key=lambda iv: iv[0])
+    merged = [ordered[0]]
+    for start, end in ordered[1:]:
+        last_start, last_end = merged[-1]
+        if start <= last_end:
+            merged[-1] = (last_start, max(last_end, end))
+        else:
+            merged.append((start, end))
+    return merged
+
+
+def total_covered(intervals: list[tuple[int, int]]) -> int:
+    """Total length covered by the union of the intervals."""
+    return sum(end - start for start, end in merge_intervals(intervals))
+
+
+if __name__ == "__main__":
+    sample = [(1, 4), (2, 6), (8, 10), (9, 12), (15, 18)]
+    print(merge_intervals(sample))
+    print(total_covered(sample))

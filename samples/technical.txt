@@ -1,0 +1,9 @@
+Debugging a flaky integration test
+
+For two weeks our CI pipeline failed about one run in fifteen on the payments integration suite. The failure was always the same assertion: the refund total did not match the expected value, off by exactly one cent. Re-running the job almost always made it pass, so the problem was easy to ignore and hard to fix.
+
+The first suspicion was floating point arithmetic, since a one-cent error smells like rounding. But every amount in the service is stored as an integer number of cents, and the refund code never converts to floats. The second suspicion was test ordering. We ran the suite with a fixed random seed for several hundred iterations and could not reproduce the failure locally at all.
+
+The breakthrough came from the CI logs. Every failing run had started within a few seconds of midnight UTC. The refund calculation applies a daily fee cap, and the test created a charge, waited for a webhook, and then issued the refund. When the charge landed on one day and the refund on the next, the fee cap reset between them, and the refund came out one cent higher than the fixture expected.
+
+The fix had two parts. The test now freezes the clock with a fake time provider instead of reading the system time, which makes the result deterministic. Separately, we filed a bug against the fee cap itself: a customer who is charged at 23:59:58 and refunded at 00:00:01 should not see a different amount than one who does both at noon. The lesson we wrote in the postmortem was short. When a test fails rarely and passes on retry, write down when it failed, not just how.
