@@ -40,6 +40,12 @@ Every llmzip row was decompressed and checked to match the original exactly.
 llmzip a little because gzip, xz and zstd carry bigger headers, but the gap
 holds on the 1.7 KB files too.
 
+For a visual walkthrough of how this beats zstd (token-by-token costs, how the
+bits pick a token, and where llmzip loses), open
+[`reports/how-llmzip-works.html`](reports/how-llmzip-works.html) in a browser.
+`reports/build_data.py` regenerates its numbers; it expects the test texts in
+`tmp/`, which is not committed.
+
 ## Modes
 
 | mode | what is stored |
