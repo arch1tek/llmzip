@@ -7,6 +7,13 @@ The model reads the text one token at a time and predicts the next one. We
 store only how surprised it was, and the decoder runs the same model to
 rebuild every token exactly.
 
+This is an independent implementation of LLM-based compression; see
+[LLMZip](https://arxiv.org/abs/2306.04050) (Valmeekam et al., 2023) and
+[Language Modeling Is Compression](https://arxiv.org/abs/2309.10668)
+(Delétang et al., DeepMind, 2023), and
+[Shannon (1951)](https://doi.org/10.1002/j.1538-7305.1951.tb01366.x) for the
+original idea.
+
 ```python
 from llmzip import compress, decompress
 
